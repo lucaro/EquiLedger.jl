@@ -1438,12 +1438,34 @@ function run_ac_pipeline(datadir::String, outdir::String;
     else
         pinned_path
     end
+    sp = StageProgress("EquiLedger AC Pipeline", [
+        "Load AC instance",
+        "Solve & polish ACs",
+        "Verify invariants",
+        "Write CSV & PDF",
+    ])
+    stage_start!(sp, 1, basename(abspath(datadir)))
     I = load_ac_instance(datadir, cfg)
+    stage_done!(sp, 1, "$(npapers(I)) papers, $(nreviewers(I)) ACs")
+
+    stage_start!(sp, 2, "polish=$(round(polish_seconds; digits=1))s")
     sol = solve_ac_instance!(I, cfg; repair_seconds=repair_seconds, polish_seconds=polish_seconds,
                              hint_path=hint_path, pinned_path=eff_pinned)
+    stage_done!(sp, 2, "assigned=$(length(sol.x)) shortfall=$(round(Int, sum(sol.s)))")
+
+    stage_start!(sp, 3)
     errs = verify_ac_solution(I, cfg, sol; pinned_path=eff_pinned)
-    isempty(errs) || println(stderr, "AC VERIFICATION ERRORS:\n", join(errs, "\n"))
+    if isempty(errs)
+        stage_done!(sp, 3, "0 errors")
+    else
+        stage_fail!(sp, 3, "$(length(errs)) error(s)")
+        println(stderr, "AC VERIFICATION ERRORS:\n", join(errs, "\n"))
+    end
+
+    stage_start!(sp, 4, basename(abspath(outdir)))
     write_ac_reports(I, cfg, sol, outdir; hint_path=hint_path)
+    stage_done!(sp, 4, "report.pdf + CSVs")
+    stage_finish!(sp)
     println("AC status=$(sol.status) assignments=$(length(sol.x)) shortfall=$(sum(sol.s)) errors=$(length(errs))")
     return (I, sol, errs)
 end

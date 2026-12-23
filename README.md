@@ -2,7 +2,7 @@
 
 **EquiLedger** is an open-source Julia optimization engine for **debt-compensating peer-review and Area Chair (AC) assignment at conference scale** (tested up to $8{,}183$ papers, $14{,}772$ reviewers, and $32{,}732$ required reviews on commodity hardware with zero commercial solver licenses).
 
-It was designed for and deployed across the full review cycle of **TheWebConf 2027** (Long and Short Paper tracks, plus Area Chair assignment and mid-cycle rebalancing).
+For OpenReview data extraction, conflict-of-interest computation, DBLP reviewer qualification analysis, offline local affinity scoring, and assignment staging/deployment, see the companion Python toolkit **`equiledger-openreview`**.
 
 ---
 
@@ -49,6 +49,16 @@ Verify the installation:
 ---
 
 ## Quickstart
+
+### 0. Run on the Bundled Synthetic Conference (`examples/synthetic_conference/`)
+
+A ready-to-run synthetic dataset (`80` papers across `4` tracks, `160` reviewers including `101` authors, `59` volunteers, `2` unscored fallback reviewers, and one `16`-author team submission) is bundled in `examples/synthetic_conference/`:
+
+```bash
+./equiledger full examples/synthetic_conference /tmp/equiledger_demo --polish-seconds 5
+```
+
+Interactive terminals display a live multi-stage progress view (similar to Julia's `Pkg`). Pass `--no-progress` (or set `EQUILEDGER_NO_PROGRESS=1`) for headless/CI logs.
 
 ### 1. End-to-End Reviewer Assignment (`full`)
 
@@ -126,6 +136,7 @@ Key Options:
   --hint PATH              Warm-start hint CSV path, or "none" for cold-start (default: "none")
   --pinned PATH            Hard-pinned AC assignment CSV, "auto", or "none" (default: "auto")
   --config PATH            Explicit config.toml path
+  --no-progress            Disable interactive progress display (or set EQUILEDGER_NO_PROGRESS=1)
 ```
 
 Set `EQUILEDGER_THREADS` to override Julia's thread count (defaults to `auto`).
@@ -166,6 +177,7 @@ EquiLedger.jl/
 ├── DESIGN.md                    # Architecture and formulation overview
 ├── src/
 │   ├── EquiLedger.jl            # Core data structures, MILP/QP stages, verifier, I/O
+│   ├── ProgressUI.jl            # Pkg-style multi-stage terminal progress UI
 │   ├── CoverageRepair.jl        # Credit-aware augmenting-path coverage repair
 │   ├── CreditRepair.jl          # Continuous service-credit flow solver
 │   ├── Polisher.jl              # Multi-criteria load-preserving 2-swap polisher

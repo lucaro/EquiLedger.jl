@@ -225,8 +225,8 @@ When running `./equiledger ac DATA_DIR OUT_DIR`, the pipeline assigns $n_{\text{
 - **Optional `track_affinities.csv` (or `track_similarity.csv`):** Pairwise similarity in `[0, 1]` between topical tracks, used when an AC must take overflow papers from a second track:
   ```csv
   track_1,track_2,similarity
-  Search,WebMining,0.85
-  Search,Semantics,0.75
+  Systems,Security,0.85
+  MachineLearning,Theory,0.75
   ```
   Accepted headers: `track_1,track_2,similarity`, `track_1,track_2,score`, `track_id_1,track_id_2,similarity`, or `track_id_1,track_id_2,score`. Self-similarity defaults to `1.0`, and omitted pairs default to `0.0`.
 - **Optional warm-start (`--hint PATH`) and hard-pinned assignments (`pinned_assignments.csv` / `--pinned PATH`):**

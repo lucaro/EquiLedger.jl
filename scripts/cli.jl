@@ -40,6 +40,7 @@ Options:
   --author-upper-margin N  Extra reviews allowed above ceil(debt) per author (default: 0)
   --config PATH            Explicit config.toml path
   --verify-flow            Also run circulation-flow solver during `check` (default: false)
+  --no-progress            Disable interactive progress visualization (also via EQUILEDGER_NO_PROGRESS=1)
   -h, --help               Show this help message
 
 Examples:
@@ -72,6 +73,7 @@ function parse_cli_args(args::Vector{String})
         "author_upper_margin" => nothing,
         "config" => "",
         "verify_flow" => false,
+        "no_progress" => false,
         "help" => false,
     )
     i = 1
@@ -82,6 +84,12 @@ function parse_cli_args(args::Vector{String})
             i += 1
         elseif a == "--verify-flow"
             opts["verify_flow"] = true
+            i += 1
+        elseif a in ("--no-progress", "--headless")
+            opts["no_progress"] = true
+            i += 1
+        elseif a == "--progress"
+            opts["no_progress"] = false
             i += 1
         elseif startswith(a, "--")
             key, val = if occursin("=", a)
@@ -273,6 +281,10 @@ function main(raw_args::Vector{String}=ARGS)
     if opts["help"] || isempty(positional)
         print(USAGE)
         return 0
+    end
+    if opts["no_progress"]
+        ENV["EQUILEDGER_NO_PROGRESS"] = "1"
+        set_progress_ui!(false)
     end
     sub = lowercase(positional[1])
     if sub == "prepare"

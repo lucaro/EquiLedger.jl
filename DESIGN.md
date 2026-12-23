@@ -2,10 +2,11 @@
 
 ## Scope and status
 
-Conference-scale reviewer and Area Chair (AC) assignment in Julia (`JuMP` + `HiGHS` + `CairoMakie`), deployed in production at TheWebConf 2027 (Long Paper track: `8,183` papers, `14,772` reviewers, `32,732` reviews, `534` ACs; Short Paper track: `781` papers, `1,493` reviewers, `3,124` reviews, `77` ACs).
+Conference-scale reviewer and Area Chair (AC) assignment in Julia (`JuMP` + `HiGHS` + `CairoMakie`), tested up to `8,183` papers, `14,772` reviewers, `32,732` reviews, and `534` ACs across multi-track conference lifecycles.
 
 Implemented across `src/`:
 - `src/EquiLedger.jl`: conflict-safe sparse candidate indexing, two-account debt/credit formulation, staged MILP/QP solver, independent verifier, CSV reporting, and advisory exception proposals.
+- `src/ProgressUI.jl`: interactive Pkg-style multi-stage CLI progress bars and spinners with automatic TTY detection and `--no-progress` headless mode.
 - `src/CoverageFlow.jl` & `src/Feasibility.jl`: preflight necessary-condition battery and exact bipartite max-flow capacity check.
 - `src/CoverageRepair.jl` & `src/CreditRepair.jl`: fast 1-hop + credit-aware alternating-path coverage repair with coupled co-author credit handoffs.
 - `src/Polisher.jl`: multi-criteria load-preserving $2$-swap polisher (lead-reviewer floor, zero same-paper co-author pairs, zero co-reviewer clique overlaps, topical track alignment/concentration, max-min paper quality, total affinity).

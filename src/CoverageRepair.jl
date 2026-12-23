@@ -382,6 +382,11 @@ function repair_coverage(
                 loads[best_r] += 1
                 t_apply_sec += time() - t_a0
                 paths += 1
+                if paths == 1 || paths % 50 == 0 || paths == initial_shortfall_int
+                    rem_sf = max(0, initial_shortfall_int - paths)
+                    frac = initial_shortfall_int > 0 ? clamp(paths / initial_shortfall_int, 0.0, 1.0) : 1.0
+                    _progress_tick!(; frac=frac, detail="1-hop filled=$paths remaining=$rem_sf")
+                end
             end
         end
     end
@@ -506,6 +511,11 @@ function repair_coverage(
         end
         t_apply_sec += time() - t_a0
         paths += 1
+        if paths == 1 || paths % 25 == 0 || paths == initial_shortfall_int
+            rem_sf = max(0, initial_shortfall_int - paths)
+            frac = initial_shortfall_int > 0 ? clamp(paths / initial_shortfall_int, 0.0, 1.0) : 1.0
+            _progress_tick!(; frac=frac, detail="paths=$paths remaining=$rem_sf")
+        end
         if paths == 1 || paths % 100 == 0
             el = max(time() - t0, 1e-6)
             rem_sf = initial_shortfall_int - paths

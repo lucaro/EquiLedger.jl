@@ -25,13 +25,23 @@ qloss_val = length(ARGS) >= 5 ? parse(Float64, ARGS[5]) : 0.02
 abspath(raw_dir) == abspath(staged_dir) && error("STAGED_DIR must be distinct from RAW_DIR")
 mkpath(staged_dir)
 
+sp = StageProgress("EquiLedger Intake & Staging", [
+    "Load raw export",
+    "Audit candidate caps",
+    "Find minimal global_cap",
+    "Preflight & write files",
+])
+
+stage_start!(sp, 1, basename(abspath(raw_dir)))
 probe_cfg = Config(n=n_val, rho=rho_val, global_cap=1000, respect_cap_over_minimum=true)
 I_raw = load_instance(raw_dir, probe_cfg)
 P = length(I_raw.paper_ids)
 R = length(I_raw.reviewer_ids)
 required_total = n_val * P
+stage_done!(sp, 1, "$P papers, $R reviewers")
 
 # 1. Detect candidate-capped reviewers: |E(r)| < floor(debt_r)
+stage_start!(sp, 2)
 cand_counts = [EL.candidate_count(I_raw, probe_cfg, r) for r in 1:R]
 overrides = Dict{String,Int}()
 exceptions = NamedTuple[]
@@ -83,9 +93,11 @@ open(joinpath(staged_dir, "intake_exceptions.csv"), "w") do io
         println(io, "$(e.reviewer_id),$(e.kind),$(e.debt),$(e.normal_lower),$(e.safe_candidates),$(e.new_cap_override),$(e.reason)")
     end
 end
+stage_done!(sp, 2, "$(length(exceptions)) override(s)")
 
 # 3. Find minimal integer global_cap >= 6 such that sum(upper) >= required_total
 #    Reuse I_raw with updated cap_overrides + build_derived! instead of re-reading 337MB CSVs
+stage_start!(sp, 3)
 I_try = deepcopy(I_raw)
 for (rid, ov) in overrides
     r = I_try.reviewer_index[rid]
@@ -109,8 +121,10 @@ chosen_cap = let found_cap = min_cap
     end
     found_cap
 end
+stage_done!(sp, 3, "global_cap=$chosen_cap")
 
 # 4. Write staged config.toml and verify preflight report
+stage_start!(sp, 4, basename(abspath(staged_dir)))
 cfg_staged = Config(
     n=n_val,
     rho=rho_val,
@@ -182,6 +196,8 @@ summary_dict = Dict{String,Any}(
 open(joinpath(staged_dir, "intake_summary.toml"), "w") do io
     TOML.print(io, summary_dict)
 end
+stage_done!(sp, 4, "verdict=$(frep["verdict"])")
+stage_finish!(sp)
 
 println("INTAKE COMPLETE papers=$P reviewers=$R global_cap=$chosen_cap overrides=$(length(exceptions)) sum_upper=$(sum(I_final.upper))/$required_total verdict=$(frep["verdict"])")
 flush(stdout)

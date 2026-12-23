@@ -348,6 +348,11 @@ function polish_assignments(
                             improved = true
                             found_pair = true
                             t_apply_sec += time() - t_ap0
+                            if swaps == 1 || swaps % 250 == 0
+                                frac = seconds > 0 ? clamp((time() - t0) / Float64(seconds), 0.0, 0.999) : 1.0
+                                _progress_tick!(; frac=frac,
+                                    detail="swaps=$swaps aff=$(round(total_aff,digits=1)) coauth=$total_coauthor_pairs cliq=$total_overlaps")
+                            end
                             if swaps == 1 || swaps % 5000 == 0
                                 progress_stage(cfg, "polish assignments",
                                     "swaps=$swaps aff=$(round(total_aff,digits=2)) lead_deficit=$(round(total_lead_def,digits=2)) " *

@@ -9,7 +9,11 @@ export Instance, Config, solve_instance!, verify_solution, write_reports,
        repair_coverage, write_bottleneck_cut, polish_assignments,
        initialize_feasible_assignment,
        load_ac_instance, solve_ac_instance!, verify_ac_solution,
-       write_ac_reports, write_ac_pdf_report, run_ac_pipeline
+       write_ac_reports, write_ac_pdf_report, run_ac_pipeline,
+       StageProgress, set_progress_ui!, stage_start!, stage_update!,
+       stage_done!, stage_skip!, stage_fail!, stage_finish!
+
+include("ProgressUI.jl")
 
 # ---------- Config ----------
 
