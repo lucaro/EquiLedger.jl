@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+# Unified executable entry point for the EquiLedger system.
+# Automatically locates `julia` (on PATH or in ~/.juliaup/bin/julia), sets `--project`
+# to the repository root, and enables multi-threading (`-t auto` or `JULIA_NUM_THREADS`).
+
+set -e
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+if [ -n "$JULIA_BIN" ] && [ -x "$JULIA_BIN" ]; then
+    JULIA_CMD="$JULIA_BIN"
+elif command -v julia >/dev/null 2>&1; then
+    JULIA_CMD=$(command -v julia)
+elif [ -x "$HOME/.juliaup/bin/julia" ]; then
+    JULIA_CMD="$HOME/.juliaup/bin/julia"
+else
+    echo "Error: could not find 'julia' on PATH or at ~/.juliaup/bin/julia" >&2
+    exit 127
+fi
+
+THREADS="${EQUILEDGER_THREADS:-auto}"
+
+exec "$JULIA_CMD" --project="$ROOT_DIR" --startup-file=no -t "$THREADS" "$ROOT_DIR/scripts/cli.jl" "$@"
